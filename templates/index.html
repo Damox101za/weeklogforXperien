@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Activity Logger</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Daily Activity Logger</h1>
+
+<form method="GET" action="{{ url_for('logs_by_date', date='dummy') }}" onsubmit="event.preventDefault(); this.action=this.action.replace('dummy', document.getElementById('datePicker').value); this.submit();">
+  <label for="datePicker">Select date:</label>
+  <input type="date" id="datePicker" name="date" value="{{ selected_date }}">
+  <button type="submit">View Logs</button>
+</form>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="messages">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <input type="text" name="activity" placeholder="Enter activity..." required>
+      <button type="submit">Add Log</button>
+    </form>
+
+    <p><strong>Logs for today ({{ count }}/8):</strong></p>
+    <ul>
+      {% for log in logs %}
+        <li>{{ log.time }} - {{ log.activity }}</li>
+      {% endfor %}
+    </ul>
+
+    <form method="GET" action="{{ url_for('generate_report') }}">
+      <button type="submit">Generate Weekly Report</button><button onclick="window.print()">🖨️ Print This Page</button>
+    </form>
+  </div>
+</body>
+</html>
